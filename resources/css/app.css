@@ -3,7 +3,165 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Dark mode berbasis class `.dark` pada <html> (dikontrol oleh Alpine + localStorage) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Sidebar diciutkan: class `.sidebar-collapsed` pada <html>.
+ * - `sidebar-collapsed:` aktif selama sidebar diciutkan (mis. padding konten).
+ * - `sidebar-mini:` aktif saat diciutkan DAN tidak sedang di-hover (sidebar melebar saat hover).
+ */
+@custom-variant sidebar-collapsed (.sidebar-collapsed &);
+@custom-variant sidebar-mini (.sidebar-collapsed &:not(.sidebar-hovered, .sidebar-hovered *));
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Palet utama ala Metronic */
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #e0edff;
+    --color-primary-200: #c2dbff;
+    --color-primary-300: #93c0ff;
+    --color-primary-400: #5c9dff;
+    --color-primary-500: #1b84ff;
+    --color-primary-600: #056ee9;
+    --color-primary-700: #0558c0;
+    --color-primary-800: #0a4a99;
+    --color-primary-900: #0e3f7d;
+
+    /* Permukaan gelap */
+    --color-ink-50: #f9f9fb;
+    --color-ink-100: #f1f1f4;
+    --color-ink-200: #dbdfe9;
+    --color-ink-300: #c4cada;
+    --color-ink-400: #99a1b7;
+    --color-ink-500: #78829d;
+    --color-ink-600: #4b5675;
+    --color-ink-700: #252f4a;
+    --color-ink-800: #1b2134;
+    --color-ink-900: #111521;
+    --color-ink-950: #0b0d15;
+
+    --shadow-card: 0 3px 4px 0 rgb(0 0 0 / 0.03);
+    --shadow-soft: 0 10px 30px -12px rgb(15 23 42 / 0.18);
+
+    --animate-fade-up: fade-up 0.5s ease-out both;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-toast-progress: toast-progress linear forwards;
+
+    @keyframes toast-progress {
+        from {
+            transform: scaleX(1);
+        }
+        to {
+            transform: scaleX(0);
+        }
+    }
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Pastikan semua elemen interaktif menampilkan pointer (Tailwind v4 default-nya default cursor) */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a[href],
+    select:not(:disabled),
+    summary,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [role='button'][aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* Sidebar mini (desktop): sembunyikan label. Sengaja di luar @layer agar mengalahkan utility display (flex, inline-flex, dll). */
+@media (width >= 64rem) {
+    .sidebar-collapsed .sidebar-label:not(.sidebar-hovered *) {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-xl border border-ink-100 bg-white shadow-card dark:border-ink-800 dark:bg-ink-900;
+    }
+
+    .card-header {
+        @apply flex min-h-16 items-center justify-between gap-3 border-b border-ink-100 px-6 py-4 dark:border-ink-800;
+    }
+
+    .card-title {
+        @apply text-base font-semibold text-ink-900 dark:text-white;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium;
+    }
+
+    .form-input {
+        @apply block w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 dark:border-ink-700 dark:bg-ink-900 dark:text-white;
+    }
+
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition focus-visible:ring-4 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-primary-500 text-white shadow-sm shadow-primary-500/30 hover:bg-primary-600 focus-visible:ring-primary-500/25;
+    }
+
+    .btn-light {
+        @apply border border-ink-200 bg-white text-ink-700 hover:bg-ink-50 focus-visible:ring-ink-200 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-200 dark:hover:bg-ink-700;
+    }
+
+    .btn-icon {
+        @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink-500 transition hover:bg-ink-100 hover:text-primary-500 disabled:cursor-not-allowed dark:text-ink-400 dark:hover:bg-ink-800;
+    }
+
+    .menu-link {
+        @apply flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-400 transition hover:bg-white/5 hover:text-white;
+    }
+
+    .menu-link-active {
+        @apply bg-white/[0.06] text-white;
+    }
+
+    .menu-heading {
+        @apply px-3 pt-5 pb-2 text-[11px] font-semibold tracking-wider text-ink-500 uppercase;
+    }
 }

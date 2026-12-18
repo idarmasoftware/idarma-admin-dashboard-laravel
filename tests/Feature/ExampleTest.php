@@ -1,7 +1,13 @@
 <?php
 
-test('the application returns a successful response', function () {
+test('the home page redirects to the dashboard', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect('/dashboard');
+});
+
+test('the maintenance page can be rendered', function () {
+    $this->get(route('maintenance'))
+        ->assertOk()
+        ->assertSee('Pemeliharaan Sistem Terjadwal');
 });

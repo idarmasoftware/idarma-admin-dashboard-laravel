@@ -1,26 +1,38 @@
 <?php
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\Ajax\AuthController;
+use App\Http\Controllers\Ajax\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('ajax')->group(function() {
+/*
+|--------------------------------------------------------------------------
+| AJAX Routes (Data & Action Endpoints)
+|--------------------------------------------------------------------------
+| Semua endpoint pengambilan data dan aksi mutasi (GET/POST/PUT/DELETE)
+| berada di sini dengan prefix /ajax.
+*/
 
-    Route::get('test', function() {
+Route::prefix('ajax')->name('ajax.')->group(function () {
+    Route::get('/test', function () {
         return response()->json([
-            'message' => 'ajax test success'
+            'message' => 'ajax test success',
         ]);
+    })->name('test');
+
+    Route::middleware('guest')->group(function () {
+        Route::post('/login', [AuthController::class, 'login'])->name('login');
     });
 
-    Route::get('/gempa', function () {
-    $data = Cache::remember('bmkg_autogempa', now()->addMinutes(2), function () {
-        $response = Http::timeout(10)->get('https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json');
-        $response->throw();
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-        return $response->json();
-    });
-
-        return response()->json($data);
+        Route::prefix('users')->name('users.')->group(function () {
+            Route::get('/', [UserController::class, 'index'])->name('index');
+            Route::post('/', [UserController::class, 'store'])->name('store');
+            Route::get('/{user}', [UserController::class, 'show'])->whereNumber('user')->name('show');
+            Route::put('/{user}', [UserController::class, 'update'])->whereNumber('user')->name('update');
+            Route::delete('/{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('destroy');
+        });
     });
 
 });
